@@ -2,6 +2,8 @@
 
 ## Physical and logical boundaries
 
+![Planned security data platform lab on EC2 with Kafka, Flink, Grafana, and AWS managed storage and analytics](architecture-diagram.png)
+
 ```mermaid
 flowchart LR
     User[Operator with temporary AWS credentials] --> SSM[AWS Systems Manager]
