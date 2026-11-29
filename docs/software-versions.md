@@ -23,9 +23,22 @@ Research date: 26 November 2026. This is a documentation-backed candidate matrix
 
 Use Java 17 across the proposed JVM services, while keeping their dependencies isolated. Iceberg dropped Java 11 support in 1.11, so Flink's own Java 11 compatibility is insufficient for this combined stack. Kafka's broker JVM is not Flink's connector JVM. Ubuntu's default Python must not be substituted into a PyFlink 3.11 environment. Prefer Flink SQL for initial work, adding PyFlink only when state/control requirements justify it.
 
+## Day 1 infrastructure pins
+
+| Component | Selected version | Evidence and remaining validation |
+|---|---|---|
+| Terraform CLI | Configuration requires 1.11.1 or newer in the 1.x line | 1.11.1 is installed in the development workspace. Review the CLI patch against current security advisories before AWS use. |
+| Terraform AWS provider | 6.46.0 | Locked to published release checksums. The Apple Silicon archive matched the release and registry digests, and local validation and mocked plans passed. [Provider release](https://releases.hashicorp.com/terraform-provider-aws/6.46.0/) |
+| Docker Engine and CLI | `5:29.10.1-1~ubuntu.24.04~noble` | Noble amd64 package index. |
+| Docker Compose plugin | `5.8.0-1~ubuntu.24.04~noble` | Noble amd64 package index. Uses the `docker compose` command. |
+| Docker Buildx plugin | `0.39.1-1~ubuntu.24.04~noble` | Noble amd64 package index. |
+| containerd.io | `2.4.2-4~ubuntu.24.04~noble` | Noble amd64 package index. |
+
+The example pins the host packages. Bootstrap checks the repository key fingerprint and APT verifies its signed metadata and package hashes. Package availability was checked in the [official Docker Noble amd64 repository](https://download.docker.com/linux/ubuntu/dists/noble/pool/stable/amd64/). Dependency resolution, SSM Agent status and daemon startup remain EC2 acceptance checks. Resolve a regional AMI from [Canonical's SSM parameter](https://documentation.ubuntu.com/aws/aws-how-to/instances/build-cloudformation-templates/) and record the exact ID in the reviewed plan.
+
 ## Supporting components to freeze in their phases
 
-Docker Engine from the official Ubuntu repository and Compose v2 plugin; AWS provider 6.x with exact lock selection; AWS CLI v2 and Session Manager plugin; Python producer Kafka client; PostgreSQL 16.x for Airflow subject to its release matrix; Prometheus 3.x, Grafana 12.x and matching exporters. These are **version families, not executable pins**. Exact patches, image manifests, platform support and security checks remain required before implementation. Do not create Compose files with floating families or `latest` tags.
+AWS CLI v2 and Session Manager plugin, Python producer Kafka client, PostgreSQL 16.x for Airflow subject to its release matrix, Prometheus 3.x, Grafana 12.x and matching exporters still need exact pins or runtime verification in their phases. Record image digests and platform support before deploying workloads.
 
 ## Acceptance gates
 

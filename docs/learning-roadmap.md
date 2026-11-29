@@ -8,17 +8,20 @@ Use learning-day numbers rather than assuming a fixed interview date. Starting 2
 - [x] Create persistent instructions, README, architecture, costs and interview guide.
 - [x] Research and propose software compatibility matrix; distinguish unresolved gates.
 - [x] Document Day 1 plan and initial architecture decision.
-- [ ] Learner reviews initial proposal.
-- [ ] Day 1 code implemented and locally validated.
+- [x] Learner selected Compose first and approved writing the Terraform modules.
+- [x] Day 1 Terraform modules and Docker host bootstrap implemented.
+- [x] Day 1 Compose file and bootstrap installation implemented.
+- [ ] Learner verified that the installed Compose file validates on EC2 and lists zero services.
+- [x] Day 1 Terraform validated locally with AWS provider 6.46.0. Formatting, configuration validation, two mocked plan tests and rendered bootstrap shell syntax passed.
 - [ ] AWS plan generated and reviewed for a verified account.
 - [ ] Explicit deployment approval received.
 - [ ] Infrastructure deployed and learner validates Day 1.
 
-Nothing below is implemented or operationally validated. For each day, record commit/artifact, commands, expected versus actual results, failure evidence and a short explanation in your own words. Check a box only after learner validation.
+The daily completion boxes track learner validation. For each day, record the commit or artifact, commands, expected versus actual results, failure evidence and a short explanation in your own words.
 
 | Done | Day | Work and learning objective | Acceptance evidence / failure exercise |
 |---|---|---|---|
-| [ ] | 1 | Terraform, AWS identity, IAM, VPC/SSM, encrypted storage, Docker, budgets | Reviewed plan; after approval SSM connection, Docker limits and budget setup; bounded memory-limit exercise |
+| [ ] | 1 | Terraform, AWS identity, IAM, VPC/SSM, encrypted storage, Docker, budgets | Terraform modules and Docker bootstrap implemented. AWS plan review, approved deployment, learner SSM and Docker checks, and bounded memory-limit exercise pending. |
 | [ ] | 2 | Kafka KRaft broker/controller, topics, keys, partitions, logs | Describe topics and offsets; stop broker and explain loss of availability |
 | [ ] | 3 | Typed Python producer/consumer; deterministic fixtures and rates | Known input count/IDs, malformed/duplicate/late fixtures; bounded producer retries during broker stop |
 | [ ] | 4 | Groups, commits, lag, replay, durability | Stop consumer, observe lag, restart and measure drain; replay into isolated output |
@@ -74,3 +77,7 @@ Diagnosis, recovery time and data integrity result:
 Interview question answered in my own words:
 Remaining issue and next approved phase:
 ```
+
+## Follow-on deployment exercise
+
+After the Compose pipeline passes end-to-end reconciliation and recovery checks, redeploy the pipeline on Minikube with Helm. Recheck the host memory budget, validate broker pod replacement and persistent volume reuse, recover Flink from its S3 checkpoint, and reconcile event and offense IDs. This follow-on is planned and learner validation is pending. The fourteen-day schedule stays focused on the Compose pipeline.

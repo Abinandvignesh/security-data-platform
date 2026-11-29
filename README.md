@@ -2,7 +2,7 @@
 
 A hands-on Data Platform SRE interview lab: generate synthetic authentication events, stream them through Kafka and Flink, persist Iceberg tables on S3, query with Athena, and investigate failures using both service metrics and record-level evidence.
 
-**Status: planning complete; no infrastructure or pipeline deployed.** The workspace was empty on inspection on 26 November 2026. This is a single-host learning environment, not a highly available production platform. All architecture/configuration values below are proposals until their phase is implemented and validated.
+**Status: Day 1 Terraform and host bootstrap implemented.** AWS plan review, deployment, and learner validation are pending. The pipeline will run first on a single EC2 host with Docker Compose, with Minikube and Helm planned as a follow-on exercise.
 
 ## Start here
 
@@ -26,8 +26,8 @@ Kafka acts as a replayable event buffer; Flink performs normalization and correl
 
 Read the phase explanation, inspect configuration, run commands manually, check expected data, inject one bounded failure, recover and explain the evidence. Each phase ends with learner validation before the next begins. Container health alone is not proof of pipeline health.
 
-No cloud actions are needed to review these documents. Day 1 will create Terraform and host bootstrap code after plan review. Billable deployment and destruction require explicit approval and a reviewed Terraform plan.
+Run the local checks and use the documented AWS plan procedure when the lab account and inputs are ready. Billable deployment and destruction require explicit approval and a reviewed Terraform plan.
 
 ## Repository evolution
 
-Only documentation and secret-ignore rules exist today. The requested `terraform/`, `docker/`, `producer/`, `kafka/`, `flink/`, `iceberg/`, `spark/`, `airflow/`, `monitoring/`, `experiments/`, `runbooks/`, `incidents/`, `scripts/`, `tests/` and `.github/workflows/` directories will be created with their phases, along with `Makefile` and `.env.example`. This avoids implying that planned components are runnable. Two extra documents isolate version research and Day 1 procedures for easier review.
+The AWS modules and Docker host bootstrap are under [terraform/](terraform/). Workload directories will be introduced in their respective phases. See the [Day 1 runbook](docs/day-1-plan.md) for the Terraform inputs, validation commands, and approval boundary.

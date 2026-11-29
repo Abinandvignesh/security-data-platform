@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+# The Canonical AWS image supplies the SSM agent.
+if systemctl cat snap.amazon-ssm-agent.amazon-ssm-agent.service >/dev/null 2>&1; then
+  systemctl enable --now snap.amazon-ssm-agent.amazon-ssm-agent.service
+else
+  systemctl enable --now amazon-ssm-agent.service
+fi
+
+# Canonical cloud images may default to HTTP package mirrors.
+sed -i -E 's#http://([^ /]*\.)?archive\.ubuntu\.com/#https://archive.ubuntu.com/#g; s#http://security\.ubuntu\.com/#https://security.ubuntu.com/#g' \
+  /etc/apt/sources.list.d/ubuntu.sources
+
+apt_options=(-o Acquire::Retries=3 -o Acquire::https::Timeout=30 -o DPkg::Lock::Timeout=120)
+apt-get "$${apt_options[@]}" update
+apt-get "$${apt_options[@]}" install -y --no-install-recommends ca-certificates curl gpg
+
+install -d -m 0755 /etc/apt/keyrings /etc/docker /opt/security-data-platform
+docker_key=$(mktemp)
+trap 'rm -f "$docker_key"' EXIT
+curl --fail --silent --show-error --location --proto '=https' \
+  --retry 4 --connect-timeout 10 --max-time 60 \
+  https://download.docker.com/linux/ubuntu/gpg --output "$docker_key"
+fingerprint=$(gpg --batch --show-keys --with-colons "$docker_key" | awk -F: '$1 == "fpr" && !seen++ { print $10 }')
+test "$fingerprint" = "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+install -m 0644 "$docker_key" /etc/apt/keyrings/docker.asc
+
+cat >/etc/apt/sources.list.d/docker.sources <<'SOURCE'
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: noble
+Components: stable
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/docker.asc
+SOURCE
+
+cat >/etc/docker/daemon.json <<'CONFIG'
+{
+  "log-driver": "local",
+  "log-opts": {"max-size": "10m", "max-file": "3"}
+}
+CONFIG
+
+apt-get "$${apt_options[@]}" update
+apt-get "$${apt_options[@]}" install -y --no-install-recommends \
+  'docker-ce=${docker_engine_version}' \
+  'docker-ce-cli=${docker_engine_version}' \
+  'containerd.io=${containerd_version}' \
+  'docker-buildx-plugin=${buildx_version}' \
+  'docker-compose-plugin=${compose_version}'
+apt-mark hold docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+test "$(docker info --format '{{.LoggingDriver}}')" = "local"
+docker buildx version
+docker compose version
+
+compose_file=/opt/security-data-platform/docker-compose.yaml
+printf '%s' '${compose_config_base64}' | base64 --decode > "$compose_file"
+docker compose -f "$compose_file" config --quiet

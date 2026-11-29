@@ -1,0 +1,20 @@
+# Copy to lab.tfvars and replace the account, owner, review date and AMI placeholders.
+aws_account_id = "000000000000"
+owner          = "replace-with-owner"
+expires_on     = "YYYY-MM-DD"
+ubuntu_ami_id  = "ami-replace-with-canonical-ami"
+
+# Official Docker Noble amd64 repository package versions.
+docker_engine_version = "5:29.10.1-1~ubuntu.24.04~noble"
+compose_version       = "5.8.0-1~ubuntu.24.04~noble"
+buildx_version        = "0.39.1-1~ubuntu.24.04~noble"
+containerd_version    = "2.4.2-4~ubuntu.24.04~noble"
+
+# Defaults shown for review.
+aws_region           = "eu-west-1"
+project_name         = "security-data-platform"
+environment          = "lab"
+instance_type        = "t3.xlarge"
+root_volume_size_gib = 50
+monthly_budget_usd   = 40
+budget_email         = null
